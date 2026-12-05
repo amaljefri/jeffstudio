@@ -123,3 +123,5 @@ footer{display:flex;justify-content:center;align-items:center;gap:8px;color:var(
 }
 @media (max-width:640px){nav a:not(.pill){display:none}.fader{height:150px}.strip i{font-size:17px}.words{font-size:28px}.j{height:72px}.lockup{height:76px}}
 @media (prefers-reduced-motion:reduce){.j,.words,.wave{animation:none}.fill,.knob{transition:none}}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.cta .fine{flex-basis:100%}
+.btn.mac{background:var(--panel2);color:var(--text);box-shadow:none;border:1px solid var(--line)}.btn.mac:hover{background:var(--hover)}.btn.mac svg{stroke:var(--text)}
