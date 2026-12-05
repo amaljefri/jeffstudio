@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>ar</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ar</string>
+        <string>en</string>
+    </array>
+    <key>CFBundleDisplayName</key>
+    <string>JeffStudio</string>
+    <key>CFBundleName</key>
+    <string>JeffStudio</string>
+    <key>CFBundleExecutable</key>
+    <string>JeffStudio</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.amaljefri.jeffstudio</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>3.11</string>
+    <key>CFBundleVersion</key>
+    <string>311</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.music</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>JeffStudio يحتاج الميكروفون لتغيير صوتك وتنظيفه. / JeffStudio needs the microphone to change and clean up your voice.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>JeffStudio يحتاج هذا الإذن للتحكم في صوت كل تطبيق (الميكسر). / JeffStudio needs this to control each app's volume (mixer).</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>© 2026 JeffStudio</string>
+</dict>
+</plist>

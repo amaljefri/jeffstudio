@@ -1,0 +1,50 @@
+name: Mac app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mac/**"
+      - ".github/workflows/mac.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build universal app + dmg
+        run: bash mac/build-app.sh
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JeffStudio-mac
+          path: mac/dist/JeffStudio.dmg
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mac-v3.11
+          target_commitish: ${{ github.sha }}
+          name: JeffStudio 3.11 for Mac
+          make_latest: "false"
+          files: mac/dist/JeffStudio.dmg
+          body: |
+            JeffStudio 3.11 for macOS (Apple Silicon + Intel, macOS 13+).
+
+            **First launch:** the app isn't signed by Apple. Right-click → Open (macOS 13/14), or System Settings → Privacy & Security → Open Anyway (macOS 15+). Or run:
+            `xattr -dr com.apple.quarantine /Applications/JeffStudio.app`
+
+            **أول تشغيل:** التطبيق غير موقّع من أبل. اضغط بالزر الأيمن ← فتح (macOS 13/14)، أو إعدادات النظام ← الخصوصية والأمان ← فتح على أي حال (macOS 15+). أو نفّذ الأمر أعلاه في Terminal.
+
+            Virtual mic: install the free [BlackHole 2ch](https://existential.audio/blackhole/) and pick it as the input in Discord.
