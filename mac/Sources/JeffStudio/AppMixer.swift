@@ -32,9 +32,9 @@ final class AppTap {
         gainPtr = .allocate(capacity: 1)
         gainPtr.initialize(to: gain)
 
-        let desc = CATapDescription(stereoMixdownOfProcesses: [NSNumber(value: process)])
+        let desc = CATapDescription(stereoMixdownOfProcesses: [process])
         desc.uuid = UUID()
-        desc.muteBehavior = .mutedWhenTapped
+        desc.muteBehavior = CATapMuteBehavior.mutedWhenTapped
         desc.isPrivate = true
         desc.name = "JeffStudio tap"
         var tap = AudioObjectID(kAudioObjectUnknown)
