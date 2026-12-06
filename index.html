@@ -1,131 +1,257 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JeffStudio — مغيّر صوت ومكسر ورياكشنات لـ Windows</title>
-<meta name="description" content="JeffStudio برنامج مجاني لنظام Windows: مغيّر صوت مباشر، رياكشنات، مكسر لصوت كل برنامج، تنقية المايك، وتسجيل الشاشة.">
-<meta name="theme-color" content="#E80028">
-<link rel="icon" href="logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../logo.png"><link rel="stylesheet" href="../style.css">
 <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
+<title>Jeff Studio - مراجعة الأصوات</title>
+<style>
+  body{font-size:16px}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 60px}
+  .head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .head img{width:44px;height:44px}
+  .head h1{font-size:28px;margin:0;flex:1}
+  .who{color:var(--dim);font-size:14px}
+  button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;cursor:pointer;transition:background .15s,transform .15s}
+  button:hover{background:var(--hover)}
+  button:active{transform:scale(.97)}
+  button.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  button.red:hover{background:var(--red2)}
+  button.bad{color:var(--red)}
+  button:disabled{opacity:.5;cursor:default}
+  .tabs,.bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tabs{margin:26px 0 10px}
+  .bulk{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .bulk .grow{flex:1}
+  .tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .tabs input{flex:1;min-width:200px;font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+  .count{opacity:.75;font-size:13px;margin-inline-start:4px}
+  label.pick{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--dim);font-size:14px}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--red);cursor:pointer}
+  .note{color:var(--dim);margin:30px 0;text-align:center}
+  .card{display:grid;grid-template-columns:auto auto auto 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .card.sel{border-color:var(--red)}
+  .pic{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--panel2);border:1px solid var(--line)}
+  .play{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:16px}
+  .name{font:inherit;font-weight:600;width:100%;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--text);padding:4px 8px}
+  .name:hover,.name:focus{border-color:var(--line);background:var(--panel2)}
+  .meta{color:var(--dim);font-size:13px;padding:0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .meta .tech{direction:ltr}
+  .badge{font-size:12px;padding:2px 9px;border-radius:20px;border:1px solid var(--line)}
+  .badge.approved{background:var(--red);border-color:var(--red);color:#fff}
+  .warn{color:var(--red);font-size:13px;padding:0 8px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:26px}
+  code{direction:ltr;display:inline-block;background:var(--panel2);padding:2px 8px;border-radius:6px;user-select:all}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 18px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media (max-width:640px){.card{grid-template-columns:auto auto auto 1fr}.acts{grid-column:1/-1}}
+</style>
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="#top" aria-label="JeffStudio"><svg class="logo" viewBox="0 0 1024 1024" width="34" height="34" aria-hidden="true"><rect class="logo-bg" x="8" y="8" width="1008" height="1008" rx="240"/><path class="logo-j" d="M498,197 L792,197 C804,197 811,206 808,218 L727,603 C697,741 575,835 420,835 C294,835 223,771 223,668 C223,649 225,630 229,613 C233,601 242,592 255,592 L422,592 C434,592 441,600 439,611 C435,638 439,650 465,650 C488,650 501,636 508,604 L553,390 L457,390 C446,390 439,381 441,369 L473,217 C476,206 486,197 498,197 Z"/></svg><span>JeffStudio</span></a>
-  <nav><a href="#features">المزايا</a><a href="#start">التشغيل</a><a href="#warning">تحذير Windows</a><a href="#faq">أسئلة</a>
-    <button class="mode" type="button" aria-label="بدّل بين الوضع الداكن والفاتح" title="داكن / فاتح"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-    <a class="pill" href="#download">تحميل</a></nav>
-</header>
+<div class="wrap">
+  <div class="head"><img src="../logo.png" alt=""><h1>مراجعة أصوات المجتمع</h1><span class="who" id="who"></span><button id="out" hidden>تسجيل الخروج</button></div>
 
-<main id="top">
-  <section class="hero">
-    <div class="pitch">
-      <div class="lockup" aria-hidden="true">
-        <svg class="j" viewBox="223 197 586 638"><path d="M498,197 L792,197 C804,197 811,206 808,218 L727,603 C697,741 575,835 420,835 C294,835 223,771 223,668 C223,649 225,630 229,613 C233,601 242,592 255,592 L422,592 C434,592 441,600 439,611 C435,638 439,650 465,650 C488,650 501,636 508,604 L553,390 L457,390 C446,390 439,381 441,369 L473,217 C476,206 486,197 498,197 Z"/></svg>
-        <div class="words"><span>JEFF</span><span>STUDIO</span></div>
-      </div>
-      <h1>صوتك وصوت ألعابك تحت يدك</h1>
-      <p class="lead">غيّر صوتك مباشرة في Discord والألعاب، شغّل رياكشن بضغطة، وارفع صوت اللعبة وأخفض المتصفح — كل برنامج على قناته.</p>
-      <div class="cta" id="download">
-        <a class="btn" href="JeffStudio-Setup.exe" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-          <span><b>حمّل البرنامج مجانًا</b><small>لـ Windows 10 و 11 · الإصدار 3.17</small></span>
-        </a>
-        <a class="btn mac" href="https://github.com/amaljefri/jeffstudio/releases/download/mac-v3.11/JeffStudio.dmg">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-          <span><b>نسخة Mac</b><small>macOS 13 أو أحدث · تجريبية</small></span>
-        </a>
-        <p class="fine">لا يحتاج صلاحيات المدير. إذا ظهرت شاشة زرقاء من Windows <a href="#warning">هذا ما تفعله</a>. أو حمّله من <a href="https://github.com/amaljefri/jeffstudio/releases/latest">صفحة الإصدارات على GitHub</a>.</p>
-      </div>
+  <div class="box" id="gate">
+    <p>هذه الصفحة لفريق Jeff Studio فقط: هنا تقبل الأصوات التي أضافها المستخدمون أو ترفضها، وتحذف ما تريد من المكتبة. الصوت المقبول يظهر في مكتبة المجتمع داخل البرنامج.</p>
+    <button class="red" id="in">سجّل الدخول بحساب Google</button>
+    <p class="warn" id="gateMsg"></p>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="tabs">
+      <button data-s="pending" class="on">بانتظار المراجعة<span class="count" id="nPending"></span></button>
+      <button data-s="approved">في المكتبة<span class="count" id="nApproved"></span></button>
+      <button data-s="all">الكل<span class="count" id="nAll"></span></button>
+      <input id="find" type="search" placeholder="ابحث بالاسم…" aria-label="ابحث بالاسم">
+      <button id="again" title="تحديث" aria-label="تحديث">↻</button>
     </div>
-
-    <figure class="desk" aria-label="مكسر تجريبي: اسحب الأشرطة">
-      <div class="desk-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>المكسر</b><small>جرّبه — اسحب أي شريط</small></div>
-      <div class="strips">
-        <div class="strip" data-v="100"><i>🔈</i><b>Master</b><output>100%</output><div class="fader" role="slider" tabindex="0" aria-label="Master" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div></div>
-        <div class="strip" data-v="82"><i>🎮</i><b>Game</b><output>82%</output><div class="fader" role="slider" tabindex="0" aria-label="Game" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div></div>
-        <div class="strip" data-v="64"><i>💬</i><b>Chat</b><output>64%</output><div class="fader" role="slider" tabindex="0" aria-label="Chat" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div></div>
-        <div class="strip" data-v="38"><i>🎵</i><b>Media</b><output>38%</output><div class="fader" role="slider" tabindex="0" aria-label="Media" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div></div>
-        <div class="strip mic" data-v="90"><i>🎙️</i><b>Mic</b><output>90%</output><div class="fader" role="slider" tabindex="0" aria-label="Mic" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div></div>
-      </div>
-      <figcaption><span class="wave" aria-hidden="true"></span>صوتك الآن: <b>روبوت</b></figcaption>
-    </figure>
-  </section>
-
-  <section id="features" class="features">
-    <h2>ما الذي يفعله</h2>
-    <dl>
-      <div><dt><i>🎙️</i>مغيّر صوت مباشر</dt><dd>روبوت، وحش، شبح، سنجاب وعشرات غيرها. عدّل أي صوت بالأشرطة واحفظه باسمك.</dd></div>
-      <div><dt><i>🔊</i>رياكشنات بضغطة</dt><dd>مكتبة أصوات جاهزة، وأضف ملفاتك بالسحب. يسمعها أصحابك وتسمعها أنت، ولكل صوت اختصار.</dd></div>
-      <div><dt><i>🎚️</i>مكسر لكل برنامج</dt><dd>قنوات Game وChat وMedia وAux. اسحب أي برنامج إلى قناته وتحكم بمستواه وسماعته وChatMix.</dd></div>
-      <div><dt><i>✨</i>مايك نظيف</dt><dd>إلغاء ضوضاء بالذكاء الاصطناعي، ومعادل وبوابة وضاغط، وقوالب جاهزة لصوت أوضح.</dd></div>
-      <div><dt><i>🎬</i>اللحظات والتسجيل</dt><dd>سجّل الشاشة، واحفظ آخر دقيقتين من اللعب بضغطة، وصوّر الشاشة — مع الكاميرا إن أردت.</dd></div>
-      <div><dt><i>⌨️</i>اختصارات في كل مكان</dt><dd>بدّل الصوت وشغّل الرياكشنات واكتم المايك حتى داخل الألعاب والبرنامج مصغّر.</dd></div>
-    </dl>
-  </section>
-
-  <section id="start" class="steps">
-    <h2>من التحميل إلى أول جملة بصوت جديد</h2>
-    <ol>
-      <li><b>حمّل وثبّت</b><span>افتح الملف الذي نزل. يُثبَّت لحسابك فقط في ثوانٍ.</span></li>
-      <li><b>جهّز المايك</b><span>من الإعدادات اضغط «جهّز مايك JeffStudio». يحتاج VB-CABLE المجاني، والبرنامج يدلّك عليه.</span></li>
-      <li><b>اختره في Discord أو اللعبة</b><span>اختر المايك JeffStudio في إعدادات الصوت، اختر صوتك، وتكلّم.</span></li>
-    </ol>
-  </section>
-
-  <section id="warning" class="warn">
-    <div class="warn-text">
-      <h2>إذا قال Windows «Windows protected your PC»</h2>
-      <p>هذه الرسالة تظهر لأي برنامج جديد لم يشترِ صاحبه شهادة توقيع بعد، وليست بسبب فيروس. البرنامج يعمل بلا صلاحيات مدير ولا يفتح أي منفذ على الإنترنت.</p>
-      <ol>
-        <li>اضغط <b>More info</b> تحت النص.</li>
-        <li>سيظهر زر <b>Run anyway</b> — اضغطه.</li>
-      </ol>
-      <p class="small"><b>إذا ظهرت رسالة Smart App Control</b> («Part of this app has been blocked») فلا يوجد زر للتجاوز: هذه الميزة في أجهزة Windows 11 الجديدة تسمح فقط بالبرامج الموقّعة بشهادة مدفوعة، ونعمل على توقيع البرنامج لهذا السبب. حتى يكتمل التوقيع لن يُثبَّت البرنامج على الأجهزة التي تعمل فيها هذه الميزة، ولا ننصح بإيقافها من أجله.</p>
-      <p class="small">إذا أوقف المتصفح التحميل: في Edge افتح التحميلات ← ⋯ ← <b>Keep</b> ← <b>Keep anyway</b>. في Chrome اضغط <b>Keep</b>.</p>
+    <div class="bulk">
+      <label class="pick"><input type="checkbox" id="pickAll"> حدّد الكل</label>
+      <span class="grow" id="picked"></span>
+      <button id="okSel" class="red" disabled>اقبل المحدد</button>
+      <button id="backSel" disabled>أعد المحدد للمراجعة</button>
+      <button id="delSel" class="bad" disabled>احذف المحدد</button>
     </div>
-    <div class="smart" aria-hidden="true">
-      <p class="t">Windows protected your PC</p>
-      <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting.</p>
-      <p class="u"><span class="hint">١</span>More info</p>
-      <div class="sbtns"><span class="run"><span class="hint">٢</span>Run anyway</span><span>Don't run</span></div>
-    </div>
-  </section>
+    <div id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
-  <section id="faq" class="faq">
-    <h2>أسئلة</h2>
-    <details><summary>هل البرنامج مجاني فعلًا؟</summary><p>نعم، كاملًا، بلا إعلانات ولا اشتراك.</p></details>
-    <details><summary>هل البرنامج آمن؟</summary><p>لا يطلب صلاحيات المدير، ولا يستقبل اتصالات من الإنترنت، ولا يتصل بالإنترنت إلا ليبحث عن تحديث على GitHub، أو إذا سجّلت الدخول. كل تحديث موقّع رقميًا، ولا يُثبَّت إلا بإذنك وبعد التأكد من توقيعه. بيانات الدخول مشفّرة على جهازك ولا يقرأها غير حسابك في Windows.</p></details>
-    <details><summary>لماذا تسجيل الدخول بحساب Google أو Discord؟</summary><p>هو اختياري. يعرض اسمك وصورتك، ومع Google تُحفظ إعداداتك وأصواتك ورياكشناتك في مجلد خاص بالبرنامج داخل Google Drive لتسترجعها على جهاز آخر. لا يستطيع البرنامج رؤية بقية ملفاتك.</p></details>
-    <details><summary>هل يوجد إصدار لأجهزة Mac؟</summary><p>نعم، نسخة تجريبية لـ macOS 13 أو أحدث (Apple Silicon وIntel). التطبيق غير موقّع من Apple بعد، فعند أول تشغيل اضغط عليه بالزر الأيمن ← فتح، أو في macOS 15: إعدادات النظام ← الخصوصية والأمان ← «فتح على أي حال». تغيير الصوت في Discord يحتاج برنامج BlackHole المجاني، والتطبيق يدلّك عليه.</p></details>
-    <details><summary>كيف أحصل على التحديثات؟</summary><p>تلقائيًا: عند كل تشغيل يبحث البرنامج عن إصدار جديد، فإن وجده سألك قبل أن يثبّته. ويمكنك البحث بنفسك من الإعدادات ← عام ← «ابحث عن تحديث الآن».</p></details>
-    <details><summary>كيف أحذف البرنامج؟</summary><p>من إعدادات Windows ← التطبيقات ← JeffStudio ← إلغاء التثبيت.</p></details>
-  </section>
+<script src="config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <section lang="en" dir="ltr" class="en">
-    <h2>JeffStudio for Windows</h2>
-    <p>A free voice changer, reaction soundboard, per-app sound mixer, microphone cleaner and screen recorder for Windows 10 and 11. It installs per user without admin rights and opens no network ports. It checks GitHub for updates when it starts and asks before installing one; every update is digitally signed and verified first. Signing in with Google is optional: it shows your name and picture and saves your settings, voices and reactions in a private app folder in your own Google Drive, so you can restore them on another PC. JeffStudio can only access its own app folder.</p>
-    <p><a href="JeffStudio-Setup.exe" download>Download JeffStudio</a> · <a href="https://github.com/amaljefri/jeffstudio">GitHub</a> · <a href="privacy.html">Privacy policy</a></p>
-  </section>
-</main>
+const $ = id => document.getElementById(id);
+const conf = window.JEFF_FIREBASE || {};
+let toastT;
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 3200); }
 
-<footer><svg class="logo" viewBox="0 0 1024 1024" width="22" height="22" aria-hidden="true"><rect class="logo-bg" x="8" y="8" width="1008" height="1008" rx="240"/><path class="logo-j" d="M498,197 L792,197 C804,197 811,206 808,218 L727,603 C697,741 575,835 420,835 C294,835 223,771 223,668 C223,649 225,630 229,613 C233,601 242,592 255,592 L422,592 C434,592 441,600 439,611 C435,638 439,650 465,650 C488,650 501,636 508,604 L553,390 L457,390 C446,390 439,381 441,369 L473,217 C476,206 486,197 498,197 Z"/></svg> JeffStudio · <a href="https://github.com/amaljefri/jeffstudio">GitHub</a> · <a href="privacy.html">سياسة الخصوصية</a></footer>
-<script>
-document.querySelector(".mode").onclick=function(){var r=document.documentElement,n=r.dataset.theme==="light"?"dark":"light";r.dataset.theme=n;localStorage.setItem("theme",n)};
-// the demo mixer: faders rise to their level, then follow the pointer and the arrow keys
-document.querySelectorAll(".strip").forEach(function(s,i){
-  var f=s.querySelector(".fader"),o=s.querySelector("output");
-  function set(v){v=Math.max(0,Math.min(100,Math.round(v)));s.style.setProperty("--v",v);o.textContent=v+"%";f.setAttribute("aria-valuenow",v)}
-  s.style.setProperty("--v",0);f.setAttribute("aria-valuenow",0);
-  setTimeout(function(){set(+s.dataset.v)},250+i*90);
-  function at(e){var r=f.getBoundingClientRect();set((r.bottom-e.clientY)/r.height*100)}
-  f.addEventListener("pointerdown",function(e){s.classList.add("live");f.setPointerCapture(e.pointerId);at(e);f.onpointermove=at});
-  f.addEventListener("pointerup",function(){f.onpointermove=null});
-  f.addEventListener("keydown",function(e){var v=+f.getAttribute("aria-valuenow"),d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5,PageUp:20,PageDown:-20}[e.key];if(d){s.classList.add("live");set(v+d);e.preventDefault()}});
-});
+if (!conf.apiKey || !conf.projectId) {
+  $("in").disabled = true; $("gateMsg").textContent = "لم يُضبط المشروع بعد: اكتب apiKey و projectId في الملف review/config.js";
+} else {
+  const app = initializeApp({ apiKey: conf.apiKey, authDomain: conf.projectId + ".firebaseapp.com", projectId: conf.projectId });
+  const auth = getAuth(app), db = getFirestore(app, conf.database || "(default)");
+  let tab = "pending", rows = [], playing = null; const picked = new Set();
+
+  $("in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => { $("gateMsg").textContent = "تعذّر تسجيل الدخول: " + e.message; });
+  $("out").onclick = () => signOut(auth);
+  $("again").onclick = () => load();
+  $("find").oninput = () => show();
+  document.querySelectorAll(".tabs button[data-s]").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button[data-s]").forEach(x => x.classList.toggle("on", x === b)); tab = b.dataset.s; picked.clear(); show();
+  });
+
+  onAuthStateChanged(auth, async user => {
+    $("out").hidden = !user; $("who").textContent = user ? (user.displayName || "") : "";
+    $("panel").hidden = true; $("gate").hidden = false; $("in").hidden = !!user; $("gateMsg").textContent = "";
+    if (!user) return;
+    let ok = false;
+    try { ok = (await getDoc(doc(db, "admins", user.uid))).exists(); } catch (e) { ok = false; }
+    if (!ok) {
+      // the user id to add to admins in the Firebase console
+      const m = $("gateMsg"); m.textContent = "هذا الحساب ليس مراجعًا. لتجعله مراجعًا أضف مستندًا في مجموعة admins رقمه: ";
+      const c = document.createElement("code"); c.textContent = user.uid; m.appendChild(c); return;
+    }
+    $("gate").hidden = true; $("panel").hidden = false; load();
+  });
+
+  // ---------- the list: every sound, of every state, read once; the tabs only filter it ----------
+  async function load() {
+    const list = $("list"); list.replaceChildren(note("جارٍ التحميل…")); picked.clear();
+    try {
+      const snap = await getDocs(collection(db, "sounds"));
+      rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+      show();
+    } catch (e) { list.replaceChildren(note("تعذّر التحميل: " + e.message)); }
+  }
+  function note(t) { const p = document.createElement("p"); p.className = "note"; p.textContent = t; return p; }
+  function inTab(r) { return tab === "all" || r.status === tab; }
+  function visible() { const q = $("find").value.trim().toLowerCase(); return rows.filter(r => inTab(r) && (!q || String(r.name || "").toLowerCase().includes(q))); }
+  function show() {
+    $("nPending").textContent = "(" + rows.filter(r => r.status === "pending").length + ")";
+    $("nApproved").textContent = "(" + rows.filter(r => r.status === "approved").length + ")";
+    $("nAll").textContent = "(" + rows.length + ")";
+    const list = $("list"), hits = visible();
+    for (const id of [...picked]) if (!hits.some(r => r.id === id)) picked.delete(id);
+    bulk();
+    if (!rows.filter(inTab).length) return list.replaceChildren(note(tab === "pending" ? "لا توجد أصوات بانتظار المراجعة 🎉" : tab === "approved" ? "المكتبة فارغة: لا توجد أصوات مقبولة بعد." : "لا توجد أصوات."));
+    if (!hits.length) return list.replaceChildren(note("لا توجد نتائج."));
+    list.replaceChildren(...hits.map(card));
+  }
+
+  // ---------- choosing several at once ----------
+  function bulk() {
+    const hits = visible(), sel = rows.filter(r => picked.has(r.id));
+    $("pickAll").checked = hits.length > 0 && hits.every(r => picked.has(r.id)); $("pickAll").disabled = !hits.length;
+    $("picked").textContent = sel.length ? "محدد: " + sel.length : "";
+    $("okSel").disabled = !sel.some(r => r.status !== "approved");
+    $("backSel").disabled = !sel.some(r => r.status === "approved");
+    $("delSel").disabled = !sel.length;
+  }
+  $("pickAll").onchange = () => { const hits = visible(); if ($("pickAll").checked) hits.forEach(r => picked.add(r.id)); else hits.forEach(r => picked.delete(r.id)); show(); };
+  async function many(list, what, done) {
+    ["okSel", "backSel", "delSel"].forEach(id => $(id).disabled = true); let ok = 0;
+    for (const r of list) { try { await what(r); ok++; } catch (e) { } }
+    picked.clear(); toast(done + " " + ok + " من " + list.length); show();
+  }
+  $("okSel").onclick = () => {
+    const l = rows.filter(r => picked.has(r.id) && r.status !== "approved");
+    if (l.length && confirm("قبول " + l.length + " صوت ونشرها في المكتبة؟")) many(l, async r => { await updateDoc(doc(db, "sounds", r.id), { status: "approved" }); r.status = "approved"; }, "قُبل");
+  };
+  $("backSel").onclick = () => {
+    const l = rows.filter(r => picked.has(r.id) && r.status === "approved");
+    if (l.length && confirm("إخفاء " + l.length + " صوت من المكتبة وإعادتها للمراجعة؟")) many(l, async r => { await updateDoc(doc(db, "sounds", r.id), { status: "pending" }); r.status = "pending"; }, "أُعيد للمراجعة");
+  };
+  $("delSel").onclick = () => {
+    const l = rows.filter(r => picked.has(r.id));
+    if (l.length && confirm("حذف " + l.length + " صوت نهائيًا؟ يختفي من المكتبة ولا يمكن استرجاعه.")) many(l, async r => { await remove(r); rows = rows.filter(x => x !== r); }, "حُذف");
+  };
+  // the card, the sound and its picture
+  async function remove(r) {
+    await deleteDoc(doc(db, "audio", r.id));
+    if (r.pic) await deleteDoc(doc(db, "pics", r.id)).catch(() => {});
+    await deleteDoc(doc(db, "sounds", r.id));
+  }
+
+  // what the first bytes say the file is: only sound files pass (the same check as the app)
+  function kind(b) {
+    if (!b || b.length < 12) return null;
+    const at = (i, s) => [...s].every((ch, k) => b[i + k] === ch.charCodeAt(0));
+    if (at(0, "RIFF") && at(8, "WAVE")) return "wav";
+    if (at(0, "fLaC")) return "flac";
+    if (at(4, "ftyp") && (at(8, "M4A ") || at(8, "M4B "))) return "m4a";
+    if (at(0, "ID3") || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)) return "mp3";
+    return null;
+  }
+  const types = { mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", flac: "audio/flac" };
+  const pics = new Map(); // pictures already fetched, by sound id
+
+  // Every text here is written as text, never as HTML: names come from users
+  function card(r) {
+    const el = document.createElement("div"); el.className = "card" + (picked.has(r.id) ? " sel" : "");
+    const pick = document.createElement("input"); pick.type = "checkbox"; pick.checked = picked.has(r.id); pick.setAttribute("aria-label", "حدّد " + (r.name || ""));
+    pick.onchange = () => { if (pick.checked) picked.add(r.id); else picked.delete(r.id); el.classList.toggle("sel", pick.checked); bulk(); };
+    // the picture the sender chose, if any (PNG or JPEG only)
+    const pic = document.createElement("img"); pic.className = "pic"; pic.alt = ""; pic.src = pics.get(r.id) || "../logo.png";
+    if (r.pic && !pics.has(r.id)) getDoc(doc(db, "pics", r.id)).then(d => {
+      if (!d.exists()) return; const b = d.data().data.toUint8Array();
+      const png = b[0] === 0x89 && b[1] === 0x50, jpg = b[0] === 0xFF && b[1] === 0xD8;
+      if (png || jpg) { const u = URL.createObjectURL(new Blob([b], { type: png ? "image/png" : "image/jpeg" })); pics.set(r.id, u); pic.src = u; }
+    }).catch(() => {});
+    const play = document.createElement("button"); play.className = "play"; play.textContent = "▶"; play.title = "استمع"; play.setAttribute("aria-label", "استمع");
+    const mid = document.createElement("div");
+    const name = document.createElement("input"); name.className = "name"; name.value = r.name || ""; name.maxLength = 40; name.setAttribute("aria-label", "اسم الصوت");
+    const meta = document.createElement("div"); meta.className = "meta";
+    const badge = document.createElement("span"); badge.className = "badge " + (r.status === "approved" ? "approved" : ""); badge.textContent = r.status === "approved" ? "في المكتبة" : "بانتظار المراجعة";
+    const tech = document.createElement("span"); tech.className = "tech"; tech.textContent = String(r.ext || "?").toUpperCase() + " · " + Math.max(1, Math.round((r.size || 0) / 1024)) + " KB · " + String(r.uid || "").slice(0, 8);
+    meta.append(badge, tech);
+    const warn = document.createElement("div"); warn.className = "warn";
+    mid.append(name, meta, warn);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const yes = button(r.status === "approved" ? "أعده للمراجعة" : "اقبل", r.status === "approved" ? "" : "red");
+    const no = button(r.status === "approved" ? "احذف من المكتبة" : "ارفض واحذف", "bad");
+    acts.append(yes, no); el.append(pick, pic, play, mid, acts);
+
+    let audio = null;
+    play.onclick = async () => {
+      if (playing && playing.a === audio && audio && !audio.paused) { audio.pause(); play.textContent = "▶"; return; }
+      if (playing) { playing.a.pause(); playing.b.textContent = "▶"; }
+      try {
+        if (!audio) {
+          play.textContent = "…";
+          const d = await getDoc(doc(db, "audio", r.id));
+          if (!d.exists()) { warn.textContent = "لا يوجد ملف صوت لهذا الصوت. احذفه."; play.textContent = "▶"; return; }
+          const bytes = d.data().data.toUint8Array(), k = kind(bytes);
+          if (!k) { warn.textContent = "تحذير: هذا الملف ليس صوتًا. احذفه."; play.textContent = "▶"; return; }
+          audio = new Audio(URL.createObjectURL(new Blob([bytes], { type: types[k] })));
+          audio.onended = () => { play.textContent = "▶"; };
+          audio.onloadedmetadata = () => { if (isFinite(audio.duration)) tech.textContent += " · " + audio.duration.toFixed(1) + " s"; };
+        }
+        playing = { a: audio, b: play }; await audio.play(); play.textContent = "■";
+      } catch (e) { play.textContent = "▶"; warn.textContent = "تعذّر التشغيل: " + e.message; }
+    };
+    name.onchange = async () => {
+      const v = name.value.trim(); if (!v) { name.value = r.name; return; }
+      try { await updateDoc(doc(db, "sounds", r.id), { name: v }); r.name = v; toast("حُفظ الاسم"); } catch (e) { toast("تعذّر الحفظ: " + e.message); name.value = r.name; }
+    };
+    yes.onclick = async () => {
+      yes.disabled = no.disabled = true; const to = r.status === "approved" ? "pending" : "approved";
+      try { await updateDoc(doc(db, "sounds", r.id), { status: to }); r.status = to; if (audio) audio.pause(); show(); toast(to === "approved" ? "قُبل الصوت وظهر في المكتبة" : "اختفى الصوت من المكتبة ورجع للمراجعة"); }
+      catch (e) { yes.disabled = no.disabled = false; toast("تعذّر: " + e.message); }
+    };
+    no.onclick = async () => {
+      if (!confirm("حذف «" + (r.name || "") + "» نهائيًا؟")) return;
+      yes.disabled = no.disabled = true;
+      try { await remove(r); if (audio) audio.pause(); rows = rows.filter(x => x !== r); picked.delete(r.id); show(); toast("حُذف الصوت"); }
+      catch (e) { yes.disabled = no.disabled = false; toast("تعذّر الحذف: " + e.message); }
+    };
+    return el;
+  }
+  function button(t, cls) { const b = document.createElement("button"); b.textContent = t; if (cls) b.className = cls; return b; }
+}
 </script>
 </body>
 </html>
