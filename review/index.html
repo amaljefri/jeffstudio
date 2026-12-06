@@ -73,7 +73,7 @@ if (!conf.apiKey || !conf.projectId) {
   $("in").disabled = true; $("gateMsg").textContent = "لم يُضبط المشروع بعد: اكتب apiKey و projectId في الملف review/config.js";
 } else {
   const app = initializeApp({ apiKey: conf.apiKey, authDomain: conf.projectId + ".firebaseapp.com", projectId: conf.projectId });
-  const auth = getAuth(app), db = getFirestore(app);
+  const auth = getAuth(app), db = getFirestore(app, conf.database || "(default)");
   let status = "pending", rows = [], playing = null;
 
   $("in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => { $("gateMsg").textContent = "تعذّر تسجيل الدخول: " + e.message; });
