@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../logo.png"><link rel="stylesheet" href="../style.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
+<title>JeffStudio - مراجعة الأصوات</title>
+<style>
+  body{font-size:16px}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 60px}
+  .head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .head img{width:44px;height:44px}
+  .head h1{font-size:28px;margin:0;flex:1}
+  .who{color:var(--dim);font-size:14px}
+  button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;cursor:pointer;transition:background .15s,transform .15s}
+  button:hover{background:var(--hover)}
+  button:active{transform:scale(.97)}
+  button.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  button.red:hover{background:var(--red2)}
+  button.bad{color:var(--red)}
+  button:disabled{opacity:.5;cursor:default}
+  .tabs{display:flex;gap:8px;margin:26px 0 14px;flex-wrap:wrap;align-items:center}
+  .tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .tabs input{flex:1;min-width:200px;font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+  .note{color:var(--dim);margin:30px 0;text-align:center}
+  .card{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .play{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:16px}
+  .name{font:inherit;font-weight:600;width:100%;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--text);padding:4px 8px}
+  .name:hover,.name:focus{border-color:var(--line);background:var(--panel2)}
+  .meta{color:var(--dim);font-size:13px;padding:0 8px;direction:ltr;text-align:right}
+  .warn{color:var(--red);font-size:13px;padding:0 8px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:26px}
+  code{direction:ltr;display:inline-block;background:var(--panel2);padding:2px 8px;border-radius:6px;user-select:all}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 18px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><img src="../logo.png" alt=""><h1>مراجعة أصوات المجتمع</h1><span class="who" id="who"></span><button id="out" hidden>تسجيل الخروج</button></div>
+
+  <div class="box" id="gate">
+    <p>هذه الصفحة لفريق JeffStudio فقط: هنا تقبل الأصوات التي شاركها المستخدمون أو ترفضها. الصوت المقبول يظهر في مكتبة المجتمع داخل البرنامج.</p>
+    <button class="red" id="in">سجّل الدخول بحساب Google</button>
+    <p class="warn" id="gateMsg"></p>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="tabs">
+      <button data-s="pending" class="on">بانتظار المراجعة</button>
+      <button data-s="approved">المقبولة</button>
+      <input id="find" type="search" placeholder="ابحث بالاسم…" aria-label="ابحث بالاسم">
+      <button id="again" title="تحديث" aria-label="تحديث">↻</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const conf = window.JEFF_FIREBASE || {};
+let toastT;
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 3200); }
+
+if (!conf.apiKey || !conf.projectId) {
+  $("in").disabled = true; $("gateMsg").textContent = "لم يُضبط المشروع بعد: اكتب apiKey و projectId في الملف review/config.js";
+} else {
+  const app = initializeApp({ apiKey: conf.apiKey, authDomain: conf.projectId + ".firebaseapp.com", projectId: conf.projectId });
+  const auth = getAuth(app), db = getFirestore(app);
+  let status = "pending", rows = [], playing = null;
+
+  $("in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => { $("gateMsg").textContent = "تعذّر تسجيل الدخول: " + e.message; });
+  $("out").onclick = () => signOut(auth);
+  $("again").onclick = () => load();
+  $("find").oninput = () => show();
+  document.querySelectorAll(".tabs button[data-s]").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button[data-s]").forEach(x => x.classList.toggle("on", x === b)); status = b.dataset.s; load();
+  });
+
+  onAuthStateChanged(auth, async user => {
+    $("out").hidden = !user; $("who").textContent = user ? (user.displayName || "") : "";
+    $("panel").hidden = true; $("gate").hidden = false; $("in").hidden = !!user; $("gateMsg").textContent = "";
+    if (!user) return;
+    let ok = false;
+    try { ok = (await getDoc(doc(db, "admins", user.uid))).exists(); } catch (e) { ok = false; }
+    if (!ok) {
+      // the user id to add to admins in the Firebase console
+      const m = $("gateMsg"); m.textContent = "هذا الحساب ليس مراجعًا. لتجعله مراجعًا أضف مستندًا في مجموعة admins رقمه: ";
+      const c = document.createElement("code"); c.textContent = user.uid; m.appendChild(c); return;
+    }
+    $("gate").hidden = true; $("panel").hidden = false; load();
+  });
+
+  // ---------- the list ----------
+  async function load() {
+    const list = $("list"); list.replaceChildren(note("جارٍ التحميل…"));
+    try {
+      const snap = await getDocs(query(collection(db, "sounds"), where("status", "==", status)));
+      rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      show();
+    } catch (e) { list.replaceChildren(note("تعذّر التحميل: " + e.message)); }
+  }
+  function note(t) { const p = document.createElement("p"); p.className = "note"; p.textContent = t; return p; }
+  function show() {
+    const q = $("find").value.trim().toLowerCase(), list = $("list");
+    const hits = rows.filter(r => !q || String(r.name || "").toLowerCase().includes(q));
+    if (!rows.length) return list.replaceChildren(note(status === "pending" ? "لا توجد أصوات بانتظار المراجعة 🎉" : "لا توجد أصوات مقبولة بعد."));
+    if (!hits.length) return list.replaceChildren(note("لا توجد نتائج."));
+    list.replaceChildren(...hits.map(card));
+  }
+
+  // what the first bytes say the file is: only sound files pass (the same check as the app)
+  function kind(b) {
+    if (!b || b.length < 12) return null;
+    const at = (i, s) => [...s].every((ch, k) => b[i + k] === ch.charCodeAt(0));
+    if (at(0, "RIFF") && at(8, "WAVE")) return "wav";
+    if (at(0, "fLaC")) return "flac";
+    if (at(4, "ftyp") && (at(8, "M4A ") || at(8, "M4B "))) return "m4a";
+    if (at(0, "ID3") || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)) return "mp3";
+    return null;
+  }
+  const types = { mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", flac: "audio/flac" };
+
+  // Every text here is written as text, never as HTML: names come from users
+  function card(r) {
+    const el = document.createElement("div"); el.className = "card";
+    const play = document.createElement("button"); play.className = "play"; play.textContent = "▶"; play.title = "استمع"; play.setAttribute("aria-label", "استمع");
+    const mid = document.createElement("div");
+    const name = document.createElement("input"); name.className = "name"; name.value = r.name || ""; name.maxLength = 40; name.setAttribute("aria-label", "اسم الصوت");
+    const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = String(r.ext || "?").toUpperCase() + " · " + Math.max(1, Math.round((r.size || 0) / 1024)) + " KB · " + String(r.uid || "").slice(0, 8);
+    const warn = document.createElement("div"); warn.className = "warn";
+    mid.append(name, meta, warn);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const yes = button(status === "pending" ? "اقبل" : "أعده للمراجعة", status === "pending" ? "red" : "");
+    const no = button(status === "pending" ? "ارفض واحذف" : "احذف من المكتبة", "bad");
+    acts.append(yes, no); el.append(play, mid, acts);
+
+    let audio = null;
+    play.onclick = async () => {
+      if (playing && playing.a === audio && audio && !audio.paused) { audio.pause(); play.textContent = "▶"; return; }
+      if (playing) { playing.a.pause(); playing.b.textContent = "▶"; }
+      try {
+        if (!audio) {
+          play.textContent = "…";
+          const d = await getDoc(doc(db, "audio", r.id));
+          if (!d.exists()) { warn.textContent = "لا يوجد ملف صوت لهذا الصوت. ارفضه."; play.textContent = "▶"; return; }
+          const bytes = d.data().data.toUint8Array(), k = kind(bytes);
+          if (!k) { warn.textContent = "تحذير: هذا الملف ليس صوتًا. ارفضه."; play.textContent = "▶"; return; }
+          audio = new Audio(URL.createObjectURL(new Blob([bytes], { type: types[k] })));
+          audio.onended = () => { play.textContent = "▶"; };
+          audio.onloadedmetadata = () => { if (isFinite(audio.duration)) meta.textContent += " · " + audio.duration.toFixed(1) + " s"; };
+        }
+        playing = { a: audio, b: play }; await audio.play(); play.textContent = "■";
+      } catch (e) { play.textContent = "▶"; warn.textContent = "تعذّر التشغيل: " + e.message; }
+    };
+    name.onchange = async () => {
+      const v = name.value.trim(); if (!v) { name.value = r.name; return; }
+      try { await updateDoc(doc(db, "sounds", r.id), { name: v }); r.name = v; toast("حُفظ الاسم"); } catch (e) { toast("تعذّر الحفظ: " + e.message); name.value = r.name; }
+    };
+    yes.onclick = async () => {
+      yes.disabled = no.disabled = true;
+      try { await updateDoc(doc(db, "sounds", r.id), { status: status === "pending" ? "approved" : "pending" }); gone(); toast(status === "pending" ? "قُبل الصوت وظهر في المكتبة" : "رجع الصوت إلى المراجعة"); }
+      catch (e) { yes.disabled = no.disabled = false; toast("تعذّر: " + e.message); }
+    };
+    no.onclick = async () => {
+      if (!confirm("حذف «" + (r.name || "") + "» نهائيًا؟")) return;
+      yes.disabled = no.disabled = true;
+      try { await deleteDoc(doc(db, "audio", r.id)); await deleteDoc(doc(db, "sounds", r.id)); gone(); toast("حُذف الصوت"); }
+      catch (e) { yes.disabled = no.disabled = false; toast("تعذّر الحذف: " + e.message); }
+    };
+    function gone() { if (audio) audio.pause(); rows = rows.filter(x => x !== r); show(); }
+    return el;
+  }
+  function button(t, cls) { const b = document.createElement("button"); b.textContent = t; if (cls) b.className = cls; return b; }
+}
+</script>
+</body>
+</html>
